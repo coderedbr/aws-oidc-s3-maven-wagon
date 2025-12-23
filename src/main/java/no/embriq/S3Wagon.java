@@ -46,11 +46,12 @@ public class S3Wagon extends AbstractWagon {
 
     @Override
     protected void openConnectionInternal() {
+        // Not used here
     }
 
     @Override
     protected void closeConnection() {
-
+        // Not used here
     }
 
     @Override
@@ -68,8 +69,7 @@ public class S3Wagon extends AbstractWagon {
             byte[] objectData = responseBytes.asByteArray();
 
             // You can use fireTransferProgress() for reporting progress
-            fireTransferProgress(new TransferEvent(this, resource, TransferEvent.TRANSFER_COMPLETED, TransferEvent.REQUEST_GET),
-                                 objectData, objectData.length);
+            fireTransferProgress(new TransferEvent(this, resource, TransferEvent.TRANSFER_COMPLETED, TransferEvent.REQUEST_GET), objectData, objectData.length);
 
             Files.write(destination.toPath(), objectData);
 
@@ -134,8 +134,7 @@ public class S3Wagon extends AbstractWagon {
     }
 
     @Override
-    public List<String> getFileList(String destinationDirectory) throws TransferFailedException, ResourceDoesNotExistException,
-            AuthorizationException {
+    public List<String> getFileList(String destinationDirectory) throws TransferFailedException, ResourceDoesNotExistException, AuthorizationException {
 
         Repository repository = getRepository();
         String bucketName = repository.getHost();
@@ -143,12 +142,7 @@ public class S3Wagon extends AbstractWagon {
 
         try {
             ListObjectsResponse listObjectsResponse = s3Client.listObjects(r -> r.bucket(bucketName).prefix(key));
-            return listObjectsResponse.contents().stream().map(S3Object::key)
-                                      .map(k -> k
-                                              .replaceFirst(destinationDirectory, "")
-                                              .replaceFirst("^/", "")
-                                              .replaceAll("/.*$", ""))
-                                      .distinct().collect(Collectors.toList());
+            return listObjectsResponse.contents().stream().map(S3Object::key).map(k -> k.replaceFirst(destinationDirectory, "").replaceFirst("^/", "").replaceAll("/.*$", "")).distinct().collect(Collectors.toList());
         } catch (NoSuchKeyException e) {
             throw new ResourceDoesNotExistException("Directory " + destinationDirectory + " does not exist in s3", e);
         } catch (AwsServiceException e) {
@@ -160,9 +154,7 @@ public class S3Wagon extends AbstractWagon {
     }
 
     @Override
-    public boolean getIfNewer(String resourceName, File destination, long timestamp) throws TransferFailedException,
-                                                                                            ResourceDoesNotExistException,
-                                                                                            AuthorizationException {
+    public boolean getIfNewer(String resourceName, File destination, long timestamp) throws TransferFailedException, ResourceDoesNotExistException, AuthorizationException {
         Repository repository = getRepository();
         String bucketName = repository.getHost();
         String key = createS3Key(resourceName);
@@ -219,8 +211,7 @@ public class S3Wagon extends AbstractWagon {
         return s3Key;
     }
 
-    private void handleAwsServiceException(AwsServiceException e, Resource resource) throws AuthorizationException,
-                                                                                            TransferFailedException {
+    private void handleAwsServiceException(AwsServiceException e, Resource resource) throws AuthorizationException, TransferFailedException {
         String errorCode = e.awsErrorDetails().errorCode();
 
         if ("AccessDenied".equals(errorCode) || "InvalidAccessKeyId".equals(errorCode) || "SignatureDoesNotMatch".equals(errorCode)) {
